@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scriptorium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Spectral:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#17150f; --bg-soft:#1f1c14; --panel:#211e16; --line:#34301f;
+    --ink:#ece4d3; --ink-dim:#a89f88; --ink-faint:#766f5c;
+    --gold:#c9a24b; --gold-soft:#9c8240; --green:#7fa663; --red:#c2715a; --blue:#6f93a8;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:radial-gradient(1200px 600px at 70% -10%,#221f15 0%,transparent 60%),var(--bg);
+    color:var(--ink);font-family:"Spectral",Georgia,serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,textarea,select{font-family:inherit}
+  a{color:var(--gold);text-decoration:none}
+  .wrap{max-width:960px;margin:0 auto;padding:0 22px 90px}
+  header{display:flex;align-items:baseline;justify-content:space-between;padding:30px 0 18px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:14px}
+  .brand{display:flex;align-items:baseline;gap:14px}
+  .brand h1{font-family:"Fraunces",serif;font-weight:500;font-size:30px;letter-spacing:.3px;font-variation-settings:"opsz" 40}
+  .brand .sub{color:var(--ink-faint);font-size:13px;font-style:italic}
+  nav{display:flex;gap:2px;flex-wrap:wrap}
+  nav button{font-size:13.5px;color:var(--ink-dim);padding:7px 13px;border-radius:999px;transition:all .18s;border:1px solid transparent}
+  nav button:hover{color:var(--ink)}
+  nav button.active{color:var(--bg);background:var(--gold);font-weight:500}
+  .view{margin-top:26px;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .subnav{display:flex;gap:4px;margin-bottom:22px}
+  .subnav button{font-size:13px;color:var(--ink-dim);padding:6px 14px;border-radius:8px;border:1px solid var(--line)}
+  .subnav button.active{color:var(--gold);border-color:var(--gold-soft)}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+  .toolbar h2{font-family:"Fraunces",serif;font-weight:500;font-size:22px}
+  .linkbtn{font-size:13px;color:var(--gold);border-bottom:1px solid transparent;padding-bottom:1px}
+  .linkbtn:hover{border-color:var(--gold-soft)}
+
+  /* stats */
+  .stats{display:flex;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;flex-wrap:wrap}
+  .stat{flex:1;min-width:130px;padding:16px 18px;border-right:1px solid var(--line)}
+  .stat .n{font-family:"Fraunces",serif;font-size:25px;font-weight:500;line-height:1}
+  .stat .l{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink-faint);margin-top:7px}
+  .stat .n.gold{color:var(--gold)}
+
+  /* fields */
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-faint);margin-bottom:8px}
+  .field input,.field textarea,.field select{width:100%;background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:16px;padding:12px 14px;line-height:1.5;transition:border-color .15s}
+  .field textarea{resize:vertical}
+  .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--gold-soft)}
+  .row{display:flex;gap:14px}.row .field{flex:1}
+  .primary{background:var(--gold);color:var(--bg);font-weight:500;font-size:15px;padding:12px 28px;border-radius:10px;transition:.15s}
+  .primary:hover{background:#d8b25c}
+  .ghost{color:var(--ink-dim);font-size:14px;padding:12px 18px;border:1px solid var(--line);border-radius:10px;transition:.15s}
+  .ghost:hover{color:var(--ink);border-color:var(--ink-faint)}
+  .actions{display:flex;gap:12px;align-items:center;margin-top:4px;flex-wrap:wrap}
+  .note-tip{font-size:13px;color:var(--ink-faint);font-style:italic}
+
+  /* review */
+  .stage{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 0}
+  .card{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:46px 40px;min-height:290px;display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;box-shadow:0 24px 60px -30px rgba(0,0,0,.7)}
+  .card .cat{position:absolute;top:18px;left:22px;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold-soft)}
+  .card .count{position:absolute;top:18px;right:22px;font-size:12px;color:var(--ink-faint)}
+  .prompt{font-family:"Fraunces",serif;font-size:25px;line-height:1.4;max-width:600px}
+  .answer{margin-top:24px;padding-top:22px;border-top:1px solid var(--line);font-size:19px;line-height:1.65;max-width:600px;width:100%}
+  .answer.hidden{display:none}
+  .cloze{color:var(--gold);font-weight:600}.cloze-reveal{color:var(--gold);font-weight:600;border-bottom:1px solid var(--gold-soft)}
+  .reveal-btn{margin-top:28px;font-size:14px;color:var(--ink-dim);border:1px solid var(--line);padding:11px 26px;border-radius:999px;transition:.18s}
+  .reveal-btn:hover{border-color:var(--gold-soft);color:var(--ink)}
+  .grades{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:28px;width:100%;max-width:560px}
+  .grade{border:1px solid var(--line);border-radius:10px;padding:13px 8px;text-align:center;transition:.15s;background:var(--bg-soft)}
+  .grade:hover{transform:translateY(-2px)}.grade .g{font-size:15px;font-weight:500}
+  .grade .when{font-size:11px;color:var(--ink-faint);margin-top:4px;display:block}
+  .grade.again:hover{border-color:var(--red)}.grade.again .g{color:var(--red)}
+  .grade.good:hover,.grade.easy:hover{border-color:var(--green)}.grade.good .g,.grade.easy .g{color:var(--green)}
+  .grade .k{font-size:10px;color:var(--ink-faint);display:block;margin-top:5px}
+
+  /* lists */
+  .empty{text-align:center;padding:70px 20px;color:var(--ink-dim)}
+  .empty .big{font-family:"Fraunces",serif;font-size:26px;color:var(--ink);margin-bottom:12px}
+  .empty p{font-size:15px;line-height:1.6;max-width:400px;margin:0 auto}
+  .hint{margin-top:24px;font-size:12px;color:var(--ink-faint)}
+  .hint kbd{border:1px solid var(--line);border-radius:5px;padding:1px 7px;font-size:11px;color:var(--ink-dim)}
+  .cardlist{display:flex;flex-direction:column;gap:10px}
+  .item{border:1px solid var(--line);border-radius:11px;padding:15px 18px;background:var(--panel);display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+  .item .q{font-family:"Fraunces",serif;font-size:17px;line-height:1.4;margin-bottom:5px}
+  .item .a{font-size:14px;color:var(--ink-dim);line-height:1.5}
+  .item .meta{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--gold-soft);margin-top:9px}
+  .item .meta .due{color:var(--ink-faint);text-transform:none;letter-spacing:.2px;margin-left:10px;font-style:italic}
+  .item .x{color:var(--ink-faint);font-size:18px;line-height:1;padding:4px 8px;border-radius:6px;flex-shrink:0}
+  .item .x:hover{color:var(--red);background:var(--bg-soft)}
+  .filterbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .chip{font-size:12px;padding:6px 13px;border-radius:999px;border:1px solid var(--line);color:var(--ink-dim);transition:.15s}
+  .chip:hover{border-color:var(--gold-soft)}
+  .chip.active{background:var(--gold-soft);color:var(--bg);border-color:var(--gold-soft);font-weight:500}
+  .searchbox{width:100%;background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:15px;padding:11px 15px;margin-bottom:16px}
+  .searchbox:focus{outline:none;border-color:var(--gold-soft)}
+
+  /* note reader */
+  .reader{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:34px 36px}
+  .reader h1{font-family:"Fraunces",serif;font-weight:500;font-size:30px;margin-bottom:6px}
+  .reader .nmeta{font-size:12px;color:var(--ink-faint);letter-spacing:.4px;margin-bottom:20px}
+  .reader .body{font-size:17px;line-height:1.75;white-space:pre-wrap;word-wrap:break-word}
+  .reader .body a.wlink{border-bottom:1px solid var(--gold-soft)}
+  .reader .body a.wlink.missing{color:var(--red);border-color:var(--red)}
+  .tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:20px}
+  .tag{font-size:11px;letter-spacing:.6px;background:var(--bg-soft);border:1px solid var(--line);color:var(--ink-dim);padding:4px 11px;border-radius:999px}
+  .backlinks{margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}
+  .backlinks h3{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink-faint);margin-bottom:12px}
+  .backlinks .bl{display:block;padding:10px 14px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px;background:var(--bg-soft)}
+  .backlinks .bl .t{font-family:"Fraunces",serif;font-size:15px}
+  .backlinks .bl .ctx{font-size:13px;color:var(--ink-faint);margin-top:3px}
+
+  /* journal */
+  .jentry{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px}
+  .jdate{font-family:"Fraunces",serif;font-size:22px;margin-bottom:4px}
+  .jsave{font-size:12px;color:var(--ink-faint);font-style:italic;height:16px}
+  .jtext{width:100%;background:transparent;border:none;color:var(--ink);font-size:17px;line-height:1.8;min-height:320px;resize:vertical;margin-top:14px}
+  .jtext:focus{outline:none}
+  .jlist .item{cursor:pointer}
+  .jprompt{font-size:13px;color:var(--ink-faint);font-style:italic;margin-top:10px}
+
+  /* reading */
+  .book{border:1px solid var(--line);border-radius:11px;padding:16px 18px;background:var(--panel)}
+  .book .bt{font-family:"Fraunces",serif;font-size:18px}
+  .book .ba{font-size:13px;color:var(--ink-dim);margin-top:2px}
+  .progress{height:6px;background:var(--bg-soft);border-radius:99px;overflow:hidden;margin-top:12px}
+  .progress > div{height:100%;background:var(--gold);border-radius:99px;transition:width .3s}
+  .book .brow{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:12px}
+  .book .stars{color:var(--gold);font-size:15px;letter-spacing:2px}
+
+  /* graph */
+  #graphwrap{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#13110c;position:relative}
+  #graph{display:block;width:100%;height:560px;cursor:grab}
+  #graph:active{cursor:grabbing}
+  .glegend{position:absolute;top:12px;left:14px;display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--ink-dim)}
+  .glegend span{display:inline-block;width:9px;height:9px;border-radius:99px;margin-right:6px;vertical-align:middle}
+  .ginfo{position:absolute;bottom:12px;right:14px;font-size:11px;color:var(--ink-faint)}
+
+  /* dashboard */
+  .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+  .dcard{border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;background:var(--panel)}
+  .dcard h3{font-family:"Fraunces",serif;font-weight:500;font-size:18px;margin-bottom:14px}
+  .bar{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:13px}
+  .bar .lab{width:130px;color:var(--ink-dim);flex-shrink:0}
+  .bar .track{flex:1;height:8px;background:var(--bg-soft);border-radius:99px;overflow:hidden}
+  .bar .track > div{height:100%;border-radius:99px}
+  .bar .val{width:30px;text-align:right;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+  .recent a{display:block;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .recent a:last-child{border:none}
+  .recent .rc{font-size:11px;color:var(--gold-soft);text-transform:uppercase;letter-spacing:1px;margin-left:8px}
+
+  /* ai panel */
+  .aipanel{border:1px dashed var(--gold-soft);border-radius:var(--radius);padding:22px 24px;margin-top:22px;background:rgba(201,162,75,.04)}
+  .aipanel h3{font-family:"Fraunces",serif;font-weight:500;font-size:18px;margin-bottom:6px}
+  .aimodes{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+  .aimode{font-size:13px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;color:var(--ink-dim);transition:.15s}
+  .aimode:hover{border-color:var(--gold-soft);color:var(--ink)}
+  .aiout{margin-top:16px;font-size:15px;line-height:1.7;white-space:pre-wrap;background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:none}
+  .aiout.show{display:block}
+  .aiload{color:var(--gold);font-style:italic;font-size:14px;margin-top:12px;display:none}
+  .aiload.show{display:block}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel);border:1px solid var(--gold-soft);color:var(--ink);padding:12px 22px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:80}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .modal{position:fixed;inset:0;background:rgba(10,9,6,.75);display:none;align-items:center;justify-content:center;z-index:70;padding:20px}
+  .modal.show{display:flex}
+  .modal .box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:28px;max-width:480px;width:100%}
+  .modal h3{font-family:"Fraunces",serif;font-weight:500;font-size:20px;margin-bottom:14px}
+  .modal p{font-size:14px;color:var(--ink-dim);line-height:1.6;margin-bottom:16px}
+  #import-input{display:none}
+  .import-label{display:inline-block;font-size:13px;color:var(--ink-dim);border:1px solid var(--line);border-radius:10px;padding:11px 18px;cursor:pointer;transition:.15s}
+  .import-label:hover{color:var(--ink);border-color:var(--ink-faint)}
+  @media(max-width:640px){
+    .card{padding:36px 22px}.prompt{font-size:21px}.grades{grid-template-columns:repeat(2,1fr)}
+    .row{flex-direction:column;gap:0}.dgrid{grid-template-columns:1fr}.stat .n{font-size:20px}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="brand"><h1>Scriptorium</h1><span class="sub">second brain</span></div>
+    <nav>
+      <button data-view="dashboard" class="active">Dashboard</button>
+      <button data-view="notes">Notes</button>
+      <button data-view="journal">Journal</button>
+      <button data-view="cards">Cards</button>
+      <button data-view="graph">Graph</button>
+      <button data-view="reading">Reading</button>
+      <button data-view="settings">⚙</button>
+    </nav>
+  </header>
+  <div id="view" class="view"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="box" id="modalbox"></div></div>
+<input type="file" id="import-input" accept=".json" onchange="importJSON(this)">
+
+<script>
+const CATS = ["Theology","Esoteric Christianity","Metaphysics","Philosophy","AI","Python","Business","Fitness"];
+const CATCOLOR = {"Theology":"#c9a24b","Esoteric Christianity":"#b07ec2","Metaphysics":"#6f93a8","Philosophy":"#7fa663","AI":"#5fa3a0","Python":"#d8a14a","Business":"#c2715a","Fitness":"#9fae5a"};
+const KEY="scriptorium:v2", OLD="scriptorium:v1", DAY=86400000;
+
+let state, session={queue:[],current:null,showing:false,filter:"All"};
+let ui={cardTab:"review",noteFilter:"All",noteSearch:"",openNote:null,jDate:todayStr(),readFilter:"All"};
+
+function blank(){return{cards:[],meta:{streak:0,lastDay:null,reviewedToday:0,todayStamp:null},notes:[],journal:{},books:[],settings:{apiKey:"",model:"claude-sonnet-4-6"}};}
+function todayStr(){return new Date().toISOString().slice(0,10);}
+
+/* ── persistence + migration ── */
+function load(){
+  state=blank();
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(raw){ Object.assign(state,JSON.parse(raw)); state.settings=Object.assign({apiKey:"",model:"claude-sonnet-4-6"},state.settings||{}); }
+    else{
+      const old=localStorage.getItem(OLD);
+      if(old){ const o=JSON.parse(old); state.cards=o.cards||[]; if(o.meta)state.meta=o.meta; }
+      else seedCards();
+      save();
+    }
+  }catch(e){ state=blank(); seedCards(); }
+  rollDay();
+}
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){console.error(e);} }
+function rollDay(){ const t=todayStr(); if(state.meta.todayStamp!==t){state.meta.reviewedToday=0;state.meta.todayStamp=t;} }
+
+function seedCards(){
+  const now=Date.now();
+  const s=(f,b,c,t="basic")=>({id:crypto.randomUUID(),front:f,back:b,cat:c,type:t,ease:2.5,interval:0,reps:0,lapses:0,due:now,lastReviewed:null,created:now});
+  state.cards=[
+    s("In John 1:1, what does the Greek term <em>Logos</em> refer to?","The 'Word' — the divine reason and ordering principle, identified with Christ as preexistent and divine.","Theology"),
+    s("What is the doctrine of <em>divine simplicity</em>?","God is not composed of parts; His attributes are identical with His essence.","Theology"),
+    s("What is <em>theosis</em> (deification)?","The human being drawn into union with and partaking of the divine nature (cf. 2 Peter 1:4).","Esoteric Christianity"),
+    s("In a Christian esoteric sense, what is <em>gnosis</em>?","Direct, experiential knowledge of the divine — distinct from mere intellectual assent.","Esoteric Christianity"),
+    s("Distinguish <em>essence</em> from <em>existence</em>.","Essence is <em>what</em> a thing is; existence is <em>that</em> it is. Distinct in creatures, identical in God (Aquinas).","Metaphysics"),
+    s("What does <em>hylomorphism</em> claim?","Every physical substance is a compound of matter (<em>hyle</em>) and form (<em>morphe</em>).","Metaphysics"),
+    s("Difference between <em>a priori</em> and <em>a posteriori</em> knowledge?","A priori is justified independently of experience; a posteriori through experience.","Philosophy"),
+    s("State Hume's <em>is–ought</em> problem.","You cannot validly derive a prescriptive 'ought' from purely descriptive 'is' premises.","Philosophy"),
+    s("Difference between supervised and unsupervised learning?","Supervised maps labelled inputs to known outputs; unsupervised finds structure in unlabelled data.","AI"),
+    s("What does the <em>attention</em> mechanism in a transformer do?","It weighs the relevance of every token to every other token when building each representation.","AI"),
+    s("In Python, a {{list}} is mutable while a {{tuple}} is immutable.","","Python","cloze"),
+    s("What does a Python <em>decorator</em> do?","Wraps a function to extend or alter its behaviour without changing its source.","Python"),
+    s("What is an economic <em>moat</em>?","A durable competitive advantage protecting profits — network effects, brand, switching costs, scale.","Business"),
+    s("Difference between gross margin and net margin?","Gross = revenue minus COGS. Net = profit after all expenses, interest and tax.","Business"),
+    s("What is <em>progressive overload</em>?","Gradually increasing demand on a muscle (load, reps, volume) to keep driving adaptation.","Fitness"),
+    s("Common daily protein target for building muscle?","Roughly 1.6–2.2 g per kg of bodyweight per day.","Fitness"),
+  ];
+}
+
+/* ── helpers ── */
+function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function dueCards(){const n=Date.now();return state.cards.filter(c=>c.due<=n);}
+function fmtDue(due){const d=due-Date.now();if(d<=0)return"due now";const days=Math.round(d/DAY);if(days<1)return"due today";if(days===1)return"in 1 day";if(days<30)return"in "+days+" days";return"in "+Math.round(days/30)+" mo";}
+function clozeFront(t){return t.replace(/\{\{(.+?)\}\}/g,'<span class="cloze">[ … ]</span>');}
+function clozeBack(t){return t.replace(/\{\{(.+?)\}\}/g,'<span class="cloze-reveal">$1</span>');}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),1900);}
+function noteByTitle(t){return state.notes.find(n=>n.title.toLowerCase()===t.toLowerCase());}
+function outLinks(content){const m=[...(content||"").matchAll(/\[\[(.+?)\]\]/g)];return m.map(x=>x[1].trim());}
+
+/* ── nav ── */
+let activeView="dashboard";
+function setView(v){
+  activeView=v;
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
+  ({dashboard:renderDashboard,notes:renderNotes,journal:renderJournal,cards:renderCards,graph:renderGraph,reading:renderReading,settings:renderSettings}[v])();
+}
+
+/* ════════ DASHBOARD ════════ */
+function journalStreak(){
+  let s=0,d=new Date();
+  for(;;){const k=d.toISOString().slice(0,10);if(state.journal[k]&&state.journal[k].content.trim()){s++;d=new Date(d.getTime()-DAY);}else break;}
+  return s;
+}
+function renderDashboard(){
+  const due=dueCards().length, notes=state.notes.length;
+  const jThisMonth=Object.keys(state.journal).filter(k=>k.slice(0,7)===todayStr().slice(0,7)&&state.journal[k].content.trim()).length;
+  const reading=state.books.filter(b=>b.status==="reading").length;
+  // distribution across notes+cards
+  const dist={}; CATS.forEach(c=>dist[c]=0);
+  state.cards.forEach(c=>dist[c.cat]!==undefined&&dist[c.cat]++);
+  state.notes.forEach(n=>dist[n.cat]!==undefined&&dist[n.cat]++);
+  const max=Math.max(1,...Object.values(dist));
+  const recent=[...state.notes].sort((a,b)=>b.modified-a.modified).slice(0,5);
+  document.getElementById("view").innerHTML=`
+    <div class="stats">
+      <div class="stat"><div class="n gold">${due}</div><div class="l">Cards due</div></div>
+      <div class="stat"><div class="n">${state.meta.streak}</div><div class="l">Review streak</div></div>
+      <div class="stat"><div class="n">${notes}</div><div class="l">Notes</div></div>
+      <div class="stat"><div class="n">${journalStreak()}</div><div class="l">Journal streak</div></div>
+    </div>
+    <div class="dgrid">
+      <div class="dcard">
+        <h3>Topic distribution</h3>
+        ${CATS.map(c=>`<div class="bar"><span class="lab">${c}</span><span class="track"><div style="width:${dist[c]/max*100}%;background:${CATCOLOR[c]}"></div></span><span class="val">${dist[c]}</span></div>`).join("")}
+      </div>
+      <div class="dcard">
+        <h3>This month</h3>
+        <div class="bar"><span class="lab">Journal entries</span><span class="track"><div style="width:${Math.min(100,jThisMonth/31*100)}%;background:var(--green)"></div></span><span class="val">${jThisMonth}</span></div>
+        <div class="bar"><span class="lab">Reviewed today</span><span class="track"><div style="width:${Math.min(100,state.meta.reviewedToday*5)}%;background:var(--gold)"></div></span><span class="val">${state.meta.reviewedToday}</span></div>
+        <div class="bar"><span class="lab">Books in progress</span><span class="track"><div style="width:${Math.min(100,reading*25)}%;background:var(--blue)"></div></span><span class="val">${reading}</span></div>
+        <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="primary" onclick="setView('cards')">Review now</button>
+          <button class="ghost" onclick="newNote()">New note</button>
+          <button class="ghost" onclick="setView('journal')">Today's journal</button>
+        </div>
+      </div>
+      <div class="dcard" style="grid-column:1/-1">
+        <h3>Recently edited notes</h3>
+        ${recent.length?`<div class="recent">${recent.map(n=>`<a onclick="openNote('${n.id}')" style="cursor:pointer">${esc(n.title)}<span class="rc">${n.cat}</span></a>`).join("")}</div>`:`<p class="note-tip">No notes yet. Start your vault from the Notes tab.</p>`}
+      </div>
+    </div>`;
+}
+
+/* ════════ CARDS (review / add / browse) ════════ */
+function schedule(c,g){const n=Date.now();
+  if(g===0){c.reps=0;c.interval=0;c.lapses++;c.ease=Math.max(1.3,c.ease-0.2);c.due=n+60000;}
+  else{c.reps++;if(c.reps===1)c.interval=g===3?3:1;else if(c.reps===2)c.interval=g===3?9:6;else c.interval=Math.round(c.interval*c.ease);
+    if(g===1){c.ease=Math.max(1.3,c.ease-0.15);c.interval=Math.max(1,Math.round(c.interval*0.8));}if(g===3)c.ease+=0.15;c.due=n+c.interval*DAY;}
+  c.lastReviewed=n;}
+function predict(c,g){if(g===0)return"<1m";let r=c.reps+1,iv;if(r===1)iv=g===3?3:1;else if(r===2)iv=g===3?9:6;else iv=Math.round(c.interval*c.ease);if(g===1)iv=Math.max(1,Math.round(iv*0.8));return iv+"d";}
+function renderCards(){
+  document.getElementById("view").innerHTML=`<div class="subnav">
+    <button class="${ui.cardTab==='review'?'active':''}" onclick="cardTab('review')">Review</button>
+    <button class="${ui.cardTab==='add'?'active':''}" onclick="cardTab('add')">Add</button>
+    <button class="${ui.cardTab==='browse'?'active':''}" onclick="cardTab('browse')">Browse</button>
+  </div><div id="cardview"></div>`;
+  ({review:renderReview,add:renderAddCard,browse:renderBrowseCards}[ui.cardTab])();
+}
+function cardTab(t){ui.cardTab=t;renderCards();}
+function renderReview(){
+  const v=document.getElementById("cardview");
+  if(!session.current){session.queue=dueCards().sort((a,b)=>a.due-b.due);session.current=session.queue.shift()||null;session.showing=false;}
+  if(!session.current){v.innerHTML=`<div class="empty"><div class="big">Nothing due. Well done.</div><p>Every card rests until it's about to slip your mind. Add new knowledge or come back tomorrow.</p><div style="margin-top:24px"><button class="primary" onclick="cardTab('add')">Add a card</button></div></div>`;return;}
+  const c=session.current,front=c.type==="cloze"?clozeFront(c.front):c.front;
+  v.innerHTML=`<div class="stage"><div class="card"><span class="cat">${c.cat}</span><span class="count">${session.queue.length+1} left</span>
+    <div class="prompt">${front}</div><div class="answer ${session.showing?'':'hidden'}">${c.type==='cloze'?clozeBack(c.front):c.back}</div></div>
+    ${session.showing?grades(c):`<button class="reveal-btn" onclick="reveal()">Show answer</button>`}
+    <div class="hint">${session.showing?`<kbd>1</kbd> again <kbd>2</kbd> hard <kbd>3</kbd> good <kbd>4</kbd> easy`:`<kbd>space</kbd> to reveal`}</div></div>`;
+}
+function grades(c){return`<div class="grades">
+  <button class="grade again" onclick="grade(0)"><span class="g">Again</span><span class="when">${predict(c,0)}</span><span class="k">1</span></button>
+  <button class="grade" onclick="grade(1)"><span class="g">Hard</span><span class="when">${predict(c,1)}</span><span class="k">2</span></button>
+  <button class="grade good" onclick="grade(2)"><span class="g">Good</span><span class="when">${predict(c,2)}</span><span class="k">3</span></button>
+  <button class="grade easy" onclick="grade(3)"><span class="g">Easy</span><span class="when">${predict(c,3)}</span><span class="k">4</span></button></div>`;}
+function reveal(){session.showing=true;renderReview();}
+function grade(g){const c=session.current;schedule(c,g);const t=todayStr();
+  if(state.meta.lastDay!==t){const y=new Date(Date.now()-DAY).toISOString().slice(0,10);state.meta.streak=state.meta.lastDay===y?state.meta.streak+1:1;state.meta.lastDay=t;}
+  state.meta.reviewedToday++;if(g===0)session.queue.push(c);session.current=session.queue.shift()||null;session.showing=false;save();renderReview();}
+function renderAddCard(e){
+  const c=e?state.cards.find(x=>x.id===e):null;
+  document.getElementById("cardview").innerHTML=`
+    <div class="field"><label>Type</label><select id="f-type"><option value="basic" ${c&&c.type==='basic'?'selected':''}>Basic — question &amp; answer</option><option value="cloze" ${c&&c.type==='cloze'?'selected':''}>Cloze — fill in the blank</option></select></div>
+    <div class="field"><label id="lbl-front">${c&&c.type==='cloze'?'Text — wrap hidden part in {{ }}':'Question / front'}</label><textarea id="f-front" style="min-height:90px">${c?c.front.replace(/<\/?em>/g,''):''}</textarea></div>
+    <div class="field" id="back-field" style="${c&&c.type==='cloze'?'display:none':''}"><label>Answer / back</label><textarea id="f-back" style="min-height:90px">${c?c.back.replace(/<\/?em>/g,''):''}</textarea></div>
+    <div class="field"><label>Subject</label><select id="f-cat">${CATS.map(x=>`<option ${c&&c.cat===x?'selected':''}>${x}</option>`).join("")}</select></div>
+    <div class="actions"><button class="primary" onclick="${c?`saveCardEdit('${c.id}')`:'addCard()'}">${c?'Save changes':'Add card'}</button>${c?`<button class="ghost" onclick="cardTab('browse')">Cancel</button>`:`<span class="note-tip">One idea per card.</span>`}</div>`;
+  document.getElementById("f-type").addEventListener("change",function(){const cl=this.value==="cloze";document.getElementById("back-field").style.display=cl?"none":"";document.getElementById("lbl-front").textContent=cl?"Text — wrap hidden part in {{ }}":"Question / front";});
+}
+function addCard(){const type=f("f-type"),front=f("f-front").trim(),back=f("f-back").trim(),cat=f("f-cat");
+  if(!front){toast("Add some text first");return;}if(type==="cloze"&&!/\{\{.+?\}\}/.test(front)){toast("Wrap the hidden part in {{ }}");return;}
+  state.cards.push({id:crypto.randomUUID(),front,back,cat,type,ease:2.5,interval:0,reps:0,lapses:0,due:Date.now(),lastReviewed:null,created:Date.now()});
+  save();toast("Card added");session.current=null;renderAddCard();}
+function saveCardEdit(id){const c=state.cards.find(x=>x.id===id);if(!c)return;c.type=f("f-type");c.front=f("f-front").trim();c.back=f("f-back").trim();c.cat=f("f-cat");save();toast("Saved");cardTab("browse");}
+function f(id){return document.getElementById(id).value;}
+function renderBrowseCards(){
+  const list=session.filter==="All"?state.cards:state.cards.filter(c=>c.cat===session.filter);
+  const sorted=[...list].sort((a,b)=>a.due-b.due);
+  document.getElementById("cardview").innerHTML=`
+    <div class="filterbar"><button class="chip ${session.filter==='All'?'active':''}" onclick="cardFilter('All')">All</button>${CATS.map(x=>`<button class="chip ${session.filter===x?'active':''}" onclick="cardFilter('${x.replace(/'/g,"\\'")}')">${x}</button>`).join("")}</div>
+    <div class="cardlist">${sorted.length?sorted.map(c=>`<div class="item"><div style="flex:1;cursor:pointer" onclick="renderAddCard('${c.id}')"><div class="q">${c.type==='cloze'?clozeFront(c.front):c.front}</div><div class="a">${c.type==='cloze'?clozeBack(c.front):c.back}</div><div class="meta">${c.cat}<span class="due">${fmtDue(c.due)}</span></div></div><button class="x" onclick="delCard('${c.id}')">×</button></div>`).join(""):`<div class="empty"><p>No cards here yet.</p></div>`}</div>`;
+}
+function cardFilter(x){session.filter=x;renderBrowseCards();}
+function delCard(id){if(!confirm("Delete this card?"))return;state.cards=state.cards.filter(c=>c.id!==id);save();renderBrowseCards();toast("Deleted");}
+
+/* ════════ NOTES + BACKLINKS + AI ════════ */
+function renderNotes(){
+  if(ui.openNote){return renderNoteReader(ui.openNote);}
+  let list=state.notes;
+  if(ui.noteFilter!=="All")list=list.filter(n=>n.cat===ui.noteFilter);
+  if(ui.noteSearch){const q=ui.noteSearch.toLowerCase();list=list.filter(n=>n.title.toLowerCase().includes(q)||n.content.toLowerCase().includes(q)||(n.tags||[]).some(t=>t.toLowerCase().includes(q)));}
+  const sorted=[...list].sort((a,b)=>b.modified-a.modified);
+  document.getElementById("view").innerHTML=`
+    <div class="toolbar"><h2>Knowledge Notes <span style="color:var(--ink-faint);font-size:15px">· ${state.notes.length}</span></h2><button class="primary" onclick="newNote()">New note</button></div>
+    <input class="searchbox" id="nsearch" placeholder="Search titles, content, tags…" value="${esc(ui.noteSearch)}">
+    <div class="filterbar"><button class="chip ${ui.noteFilter==='All'?'active':''}" onclick="noteFilter('All')">All</button>${CATS.map(x=>`<button class="chip ${ui.noteFilter===x?'active':''}" onclick="noteFilter('${x.replace(/'/g,"\\'")}')">${x}</button>`).join("")}</div>
+    <div class="cardlist">${sorted.length?sorted.map(n=>{const bl=backlinksTo(n).length;return`<div class="item"><div style="flex:1;cursor:pointer" onclick="openNote('${n.id}')"><div class="q">${esc(n.title)}</div><div class="a">${esc((n.content||'').replace(/\[\[(.+?)\]\]/g,'$1').slice(0,120))}${(n.content||'').length>120?'…':''}</div><div class="meta">${n.cat}${bl?`<span class="due">${bl} backlink${bl>1?'s':''}</span>`:''}</div></div><button class="x" onclick="delNote('${n.id}')">×</button></div>`;}).join(""):`<div class="empty"><div class="big">Your vault is empty</div><p>Notes are permanent ideas in your own words. Link them with <b>[[double brackets]]</b> and the connections build themselves.</p><div style="margin-top:22px"><button class="primary" onclick="newNote()">Write your first note</button></div></div>`}</div>`;
+  const sb=document.getElementById("nsearch");
+  sb.addEventListener("input",()=>{ui.noteSearch=sb.value;const pos=sb.selectionStart;renderNotes();const ns=document.getElementById("nsearch");ns.focus();ns.setSelectionRange(pos,pos);});
+}
+function noteFilter(x){ui.noteFilter=x;renderNotes();}
+function backlinksTo(note){return state.notes.filter(n=>n.id!==note.id&&outLinks(n.content).some(t=>t.toLowerCase()===note.title.toLowerCase()));}
+function newNote(){editNote(null);}
+function openNote(id){ui.openNote=id;setView("notes");}
+function renderNoteReader(id){
+  const n=state.notes.find(x=>x.id===id);if(!n){ui.openNote=null;return renderNotes();}
+  let body=esc(n.content).replace(/\[\[(.+?)\]\]/g,(m,t)=>{const tgt=noteByTitle(t.trim());return `<a class="wlink ${tgt?'':'missing'}" onclick="${tgt?`openNote('${tgt.id}')`:`createLinked('${t.trim().replace(/'/g,"\\'")}')`}" style="cursor:pointer">${esc(t.trim())}</a>`;});
+  const bl=backlinksTo(n);
+  document.getElementById("view").innerHTML=`
+    <div class="toolbar"><button class="linkbtn" onclick="ui.openNote=null;renderNotes()">← All notes</button><div style="display:flex;gap:10px"><button class="ghost" onclick="editNote('${n.id}')">Edit</button><button class="ghost" onclick="makeCardsFromNote('${n.id}')">→ Flashcards</button></div></div>
+    <div class="reader">
+      <h1>${esc(n.title)}</h1>
+      <div class="nmeta">${n.cat} · created ${new Date(n.created).toLocaleDateString()} · edited ${new Date(n.modified).toLocaleDateString()}</div>
+      <div class="body">${body||'<span style="color:var(--ink-faint)">(empty)</span>'}</div>
+      ${(n.tags&&n.tags.length)?`<div class="tags">${n.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join("")}</div>`:""}
+      ${(n.source)?`<div class="nmeta" style="margin-top:18px">Source: ${esc(n.source)}</div>`:""}
+      <div class="backlinks"><h3>Linked references ${bl.length?`· ${bl.length}`:""}</h3>
+        ${bl.length?bl.map(b=>{const ctx=(b.content.split("\n").find(l=>l.toLowerCase().includes("[["+n.title.toLowerCase()))||"").replace(/\[\[(.+?)\]\]/g,'$1');return`<a class="bl" style="cursor:pointer" onclick="openNote('${b.id}')"><div class="t">${esc(b.title)}</div><div class="ctx">${esc(ctx.slice(0,110))}</div></a>`;}).join(""):`<p class="note-tip">No notes link here yet. Reference this note as [[${esc(n.title)}]] elsewhere.</p>`}
+      </div>
+    </div>
+    ${aiPanel(n.id)}`;
+  wireAI(n.id);
+}
+function createLinked(title){
+  const n={id:crypto.randomUUID(),title,content:"",cat:ui.noteFilter!=="All"?ui.noteFilter:"Theology",tags:[],source:"",created:Date.now(),modified:Date.now()};
+  state.notes.push(n);save();editNote(n.id);
+}
+function editNote(id){
+  const n=id?state.notes.find(x=>x.id===id):null;
+  document.getElementById("view").innerHTML=`
+    <div class="toolbar"><h2>${n?'Edit note':'New note'}</h2></div>
+    <div class="field"><label>Title</label><input id="n-title" value="${n?esc(n.title):''}" placeholder="e.g. Logos"></div>
+    <div class="row"><div class="field"><label>Subject</label><select id="n-cat">${CATS.map(x=>`<option ${n&&n.cat===x?'selected':''}>${x}</option>`).join("")}</select></div>
+    <div class="field"><label>Tags (comma separated)</label><input id="n-tags" value="${n?esc((n.tags||[]).join(', ')):''}" placeholder="patristics, christology"></div></div>
+    <div class="field"><label>Source reference (optional)</label><input id="n-source" value="${n?esc(n.source||''):''}" placeholder="Athanasius, On the Incarnation §54"></div>
+    <div class="field"><label>Content — link other notes with [[double brackets]]</label><textarea id="n-content" style="min-height:300px;font-size:17px;line-height:1.7">${n?esc(n.content):''}</textarea></div>
+    <div class="actions"><button class="primary" onclick="${n?`saveNote('${n.id}')`:'createNote()'}">${n?'Save':'Create note'}</button><button class="ghost" onclick="${n?`openNote('${n.id}')`:`ui.openNote=null;renderNotes()`}">Cancel</button></div>`;
+  document.getElementById("n-title").focus();
+}
+function parseTags(s){return s.split(",").map(t=>t.trim().replace(/^#/,"")).filter(Boolean);}
+function createNote(){const title=f("n-title").trim();if(!title){toast("Give it a title");return;}
+  const n={id:crypto.randomUUID(),title,content:f("n-content"),cat:f("n-cat"),tags:parseTags(f("n-tags")),source:f("n-source").trim(),created:Date.now(),modified:Date.now()};
+  state.notes.push(n);save();toast("Note created");openNote(n.id);}
+function saveNote(id){const n=state.notes.find(x=>x.id===id);if(!n)return;n.title=f("n-title").trim()||n.title;n.content=f("n-content");n.cat=f("n-cat");n.tags=parseTags(f("n-tags"));n.source=f("n-source").trim();n.modified=Date.now();save();toast("Saved");openNote(id);}
+function delNote(id){if(!confirm("Delete this note?"))return;state.notes=state.notes.filter(n=>n.id!==id);if(ui.openNote===id)ui.openNote=null;save();renderNotes();toast("Deleted");}
+function makeCardsFromNote(id){
+  const n=state.notes.find(x=>x.id===id);if(!n)return;
+  if(state.settings.apiKey){aiRun(id,"flashcards");}
+  else{toast("Add a Claude key in ⚙ for auto-cards, or use Generate flashcards → copy prompt");openNote(id);}
+}
+
+/* ── AI synthesis ── */
+const AI_MODES={
+  connections:{label:"Find connections",build:notes=>`You are helping with a personal knowledge vault on theology, philosophy, metaphysics, AI, and more. Below are notes. Identify the deepest non-obvious connections between them, and suggest 2-3 [[note titles]] that should be created to link ideas together. Be concise.\n\n${notes}`},
+  summary:{label:"Synthesise",build:notes=>`Synthesise the following notes into a single coherent paragraph that captures the core thread of thought. Then list 3 open questions it raises.\n\n${notes}`},
+  questions:{label:"Study questions",build:notes=>`From the following notes, write 6 probing study questions that would test genuine understanding (not recall). Number them.\n\n${notes}`},
+  gaps:{label:"Knowledge gaps",build:notes=>`Based on these notes, identify what important related concepts are MISSING from this person's vault and should be studied next. Give a short prioritised list with one sentence each.\n\n${notes}`},
+  flashcards:{label:"Generate flashcards",build:notes=>`From the following note(s), create 5 spaced-repetition flashcards testing the key ideas. Respond with ONLY a JSON array, no prose, in the form [{"front":"...","back":"..."}].\n\n${notes}`}
+};
+function notesPayload(noteId){
+  let src;
+  if(noteId){const n=state.notes.find(x=>x.id===noteId);src=[n];}
+  else{src=(ui.noteFilter==="All"?state.notes:state.notes.filter(n=>n.cat===ui.noteFilter)).slice(0,12);}
+  return src.map(n=>`### ${n.title} (${n.cat})\n${n.content.slice(0,1400)}`).join("\n\n");
+}
+function aiPanel(noteId){
+  const has=!!state.settings.apiKey;
+  return `<div class="aipanel"><h3>AI synthesis</h3>
+    <p class="note-tip">${has?"Using your Claude key (stored only in this browser).":"No key set — buttons will copy a ready prompt to paste into Claude. Add a key in ⚙ for one-click."}</p>
+    <div class="aimodes">${Object.entries(AI_MODES).map(([k,m])=>`<button class="aimode" data-mode="${k}" data-note="${noteId||''}">${m.label}</button>`).join("")}</div>
+    <div class="aiload" id="aiload">Thinking…</div><div class="aiout" id="aiout"></div></div>`;
+}
+function wireAI(noteId){
+  document.querySelectorAll(".aimode").forEach(b=>b.addEventListener("click",()=>{
+    const mode=b.dataset.mode, nid=b.dataset.note||null;
+    if(state.settings.apiKey) aiRun(nid,mode); else aiCopyPrompt(nid,mode);
+  }));
+}
+function aiCopyPrompt(noteId,mode){
+  const payload=notesPayload(noteId);if(!payload.trim()){toast("Write a note first");return;}
+  const prompt=AI_MODES[mode].build(payload);
+  navigator.clipboard.writeText(prompt).then(()=>{
+    const out=document.getElementById("aiout");out.classList.add("show");
+    out.textContent="Prompt copied to clipboard. Paste it into Claude.ai (or ChatGPT) to get your synthesis.\n\n"+prompt.slice(0,400)+"…";
+    toast("Prompt copied");
+  }).catch(()=>{const out=document.getElementById("aiout");out.classList.add("show");out.textContent=AI_MODES[mode].build(payload);});
+}
+async function aiRun(noteId,mode){
+  const payload=notesPayload(noteId);if(!payload.trim()){toast("Write a note first");return;}
+  const load=document.getElementById("aiload"),out=document.getElementById("aiout");
+  load.classList.add("show");out.classList.remove("show");
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"content-type":"application/json","x-api-key":state.settings.apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:state.settings.model||"claude-sonnet-4-6",max_tokens:1200,messages:[{role:"user",content:AI_MODES[mode].build(payload)}]})
+    });
+    if(!res.ok){const t=await res.text();throw new Error("API "+res.status+": "+t.slice(0,200));}
+    const data=await res.json();
+    const text=(data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n").trim();
+    load.classList.remove("show");out.classList.add("show");
+    if(mode==="flashcards"){
+      try{const arr=JSON.parse(text.replace(/```json|```/g,"").trim());const cat=noteId?(state.notes.find(x=>x.id===noteId)||{}).cat:"Theology";
+        arr.forEach(c=>state.cards.push({id:crypto.randomUUID(),front:c.front,back:c.back,cat,type:"basic",ease:2.5,interval:0,reps:0,lapses:0,due:Date.now(),lastReviewed:null,created:Date.now()}));
+        save();out.textContent="Added "+arr.length+" flashcards to your deck:\n\n"+arr.map(c=>"• "+c.front).join("\n");toast(arr.length+" cards added");
+      }catch(e){out.textContent=text;}
+    } else out.textContent=text;
+  }catch(e){
+    load.classList.remove("show");out.classList.add("show");
+    out.textContent="Couldn't reach the API.\n\n"+e.message+"\n\nIf this is a CORS/network error, your browser may be blocking direct calls from a local file. Use the no-key copy-prompt path instead (clear your key in ⚙), or run the file from a simple local server.";
+  }
+}
+
+/* ════════ JOURNAL ════════ */
+function renderJournal(){
+  const k=ui.jDate, entry=state.journal[k]||{content:"",updated:null};
+  const past=Object.keys(state.journal).filter(d=>state.journal[d].content.trim()).sort().reverse();
+  const niceDate=new Date(k+"T00:00").toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+  document.getElementById("view").innerHTML=`
+    <div class="toolbar"><h2>Daily Journal</h2><input type="date" class="ghost" style="padding:8px 12px" id="jpick" value="${k}" max="${todayStr()}"></div>
+    <div class="jentry"><div class="jdate">${niceDate}</div><div class="jsave" id="jsave">${entry.updated?"saved "+new Date(entry.updated).toLocaleTimeString():""}</div>
+      <textarea class="jtext" id="jtext" placeholder="Reflections, insights, dreams, theological revelations, business lessons, fitness progress…">${esc(entry.content)}</textarea>
+      <div class="jprompt">Tip: reference a note with [[Title]] — it shows as a backlink there too.</div>
+    </div>
+    <div style="margin-top:26px"><input class="searchbox" id="jsearch" placeholder="Search past entries…"></div>
+    <div class="cardlist jlist" id="jpastlist"></div>`;
+  renderJpast(past,"");
+  const ta=document.getElementById("jtext");
+  ta.addEventListener("input",()=>{ if(!state.journal[k])state.journal[k]={content:"",updated:null}; state.journal[k].content=ta.value; state.journal[k].updated=Date.now(); save(); document.getElementById("jsave").textContent="saved "+new Date().toLocaleTimeString(); });
+  document.getElementById("jpick").addEventListener("change",e=>{ui.jDate=e.target.value;renderJournal();});
+  const js=document.getElementById("jsearch");
+  js.addEventListener("input",()=>renderJpast(past,js.value.toLowerCase()));
+}
+function renderJpast(dates,q){
+  const list=document.getElementById("jpastlist");if(!list)return;
+  const filtered=dates.filter(d=>!q||state.journal[d].content.toLowerCase().includes(q));
+  list.innerHTML=filtered.length?filtered.map(d=>`<div class="item" onclick="ui.jDate='${d}';renderJournal()"><div style="flex:1"><div class="q" style="font-size:15px">${new Date(d+"T00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"})}</div><div class="a">${esc(state.journal[d].content.replace(/\[\[(.+?)\]\]/g,'$1').slice(0,140))}${state.journal[d].content.length>140?'…':''}</div></div></div>`).join(""):`<p class="note-tip">No past entries${q?" match that search":""}.</p>`;
+}
+
+/* ════════ READING ════════ */
+function renderReading(){
+  let list=state.books;
+  if(ui.readFilter!=="All")list=list.filter(b=>b.status===ui.readFilter);
+  const order={reading:0,toread:1,done:2};
+  const sorted=[...list].sort((a,b)=>order[a.status]-order[b.status]);
+  document.getElementById("view").innerHTML=`
+    <div class="toolbar"><h2>Reading Tracker</h2><button class="primary" onclick="editBook()">Add book</button></div>
+    <div class="filterbar">${[["All","All"],["reading","Reading"],["toread","To read"],["done","Finished"]].map(([v,l])=>`<button class="chip ${ui.readFilter===v?'active':''}" onclick="ui.readFilter='${v}';renderReading()">${l}</button>`).join("")}</div>
+    <div class="cardlist">${sorted.length?sorted.map(b=>{const pct=b.pages?Math.min(100,Math.round((b.page||0)/b.pages*100)):(b.status==="done"?100:0);
+      return`<div class="book"><div style="display:flex;justify-content:space-between;gap:14px"><div style="flex:1;cursor:pointer" onclick="editBook('${b.id}')"><div class="bt">${esc(b.title)}</div><div class="ba">${esc(b.author||'')} · ${b.cat||''}</div></div><button class="x" onclick="delBook('${b.id}')">×</button></div>
+        ${b.status!=="toread"?`<div class="progress"><div style="width:${pct}%"></div></div>`:""}
+        <div class="brow"><span class="note-tip">${b.status==="reading"?(b.pages?`p.${b.page||0} of ${b.pages} · ${pct}%`:"in progress"):b.status==="done"?"finished":"on the shelf"}</span>
+        ${b.status==="done"&&b.rating?`<span class="stars">${"★".repeat(b.rating)}${"☆".repeat(5-b.rating)}</span>`:""}</div></div>`;}).join(""):`<div class="empty"><p>No books yet. Track what you're reading and your progress feeds the dashboard.</p></div>`}</div>`;
+}
+function editBook(id){
+  const b=id?state.books.find(x=>x.id===id):null;
+  document.getElementById("modalbox").innerHTML=`<h3>${b?'Edit book':'Add book'}</h3>
+    <div class="field"><label>Title</label><input id="b-title" value="${b?esc(b.title):''}"></div>
+    <div class="row"><div class="field"><label>Author</label><input id="b-author" value="${b?esc(b.author||''):''}"></div>
+    <div class="field"><label>Subject</label><select id="b-cat">${CATS.map(x=>`<option ${b&&b.cat===x?'selected':''}>${x}</option>`).join("")}</select></div></div>
+    <div class="row"><div class="field"><label>Status</label><select id="b-status">${[["toread","To read"],["reading","Reading"],["done","Finished"]].map(([v,l])=>`<option value="${v}" ${b&&b.status===v?'selected':''}>${l}</option>`).join("")}</select></div>
+    <div class="field"><label>Total pages</label><input id="b-pages" type="number" value="${b&&b.pages?b.pages:''}"></div></div>
+    <div class="row"><div class="field"><label>Current page</label><input id="b-page" type="number" value="${b&&b.page?b.page:''}"></div>
+    <div class="field"><label>Rating (1–5, if finished)</label><input id="b-rating" type="number" min="0" max="5" value="${b&&b.rating?b.rating:''}"></div></div>
+    <div class="actions"><button class="primary" onclick="${b?`saveBook('${b.id}')`:'createBook()'}">${b?'Save':'Add'}</button><button class="ghost" onclick="closeModal()">Cancel</button></div>`;
+  document.getElementById("modal").classList.add("show");
+}
+function bookFromForm(b){b.title=f("b-title").trim();b.author=f("b-author").trim();b.cat=f("b-cat");b.status=f("b-status");b.pages=parseInt(f("b-pages"))||0;b.page=parseInt(f("b-page"))||0;b.rating=parseInt(f("b-rating"))||0;return b;}
+function createBook(){const t=f("b-title").trim();if(!t){toast("Title needed");return;}state.books.push(bookFromForm({id:crypto.randomUUID(),created:Date.now()}));save();closeModal();renderReading();toast("Book added");}
+function saveBook(id){const b=state.books.find(x=>x.id===id);if(!b)return;bookFromForm(b);save();closeModal();renderReading();toast("Saved");}
+function delBook(id){if(!confirm("Remove this book?"))return;state.books=state.books.filter(b=>b.id!==id);save();renderReading();toast("Removed");}
+function closeModal(){document.getElementById("modal").classList.remove("show");}
+
+/* ════════ GRAPH ════════ */
+let graphAnim=null;
+function renderGraph(){
+  document.getElementById("view").innerHTML=`
+    <div class="toolbar"><h2>Knowledge Graph</h2><span class="note-tip">scroll to zoom · drag to pan · drag a node · click to open</span></div>
+    <div id="graphwrap"><canvas id="graph"></canvas>
+      <div class="glegend">${CATS.map(c=>`<div><span style="background:${CATCOLOR[c]}"></span>${c}</div>`).join("")}</div>
+      <div class="ginfo" id="ginfo"></div></div>`;
+  buildGraph();
+}
+function buildGraph(){
+  const canvas=document.getElementById("graph");if(!canvas)return;
+  const wrap=canvas.parentElement, dpr=window.devicePixelRatio||1;
+  function size(){canvas.width=wrap.clientWidth*dpr;canvas.height=560*dpr;canvas.style.height="560px";}
+  size();
+  const ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);
+  const W=wrap.clientWidth,H=560;
+  const nodes=state.notes.map((n,i)=>({id:n.id,title:n.title,cat:n.cat,x:W/2+Math.cos(i)*120+(Math.random()-.5)*80,y:H/2+Math.sin(i)*120+(Math.random()-.5)*80,vx:0,vy:0}));
+  const idByTitle={};nodes.forEach(n=>idByTitle[n.title.toLowerCase()]=n.id);
+  const edges=[];
+  state.notes.forEach(n=>{outLinks(n.content).forEach(t=>{const tgt=idByTitle[t.toLowerCase()];if(tgt&&tgt!==n.id)edges.push([n.id,tgt]);});});
+  document.getElementById("ginfo").textContent=nodes.length+" notes · "+edges.length+" links";
+  if(!nodes.length){ctx.fillStyle="#766f5c";ctx.font="16px Spectral";ctx.textAlign="center";ctx.fillText("Create notes and link them with [[brackets]] to grow your graph.",W/2,H/2);return;}
+  const nById={};nodes.forEach(n=>nById[n.id]=n);
+  let scale=1,panX=0,panY=0,alpha=1;
+  let dragNode=null,panning=false,last={x:0,y:0},downAt=null,moved=false;
+  function tick(){
+    for(let i=0;i<nodes.length;i++){const a=nodes[i];
+      for(let j=i+1;j<nodes.length;j++){const b=nodes[j];let dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy||1,d=Math.sqrt(d2);const rep=2400/d2;const fx=dx/d*rep,fy=dy/d*rep;a.vx+=fx;a.vy+=fy;b.vx-=fx;b.vy-=fy;}
+      a.vx+=(W/2-a.x)*0.0012;a.vy+=(H/2-a.y)*0.0012;
+    }
+    edges.forEach(([s,t])=>{const a=nById[s],b=nById[t];let dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||1;const f=(d-110)*0.01;const fx=dx/d*f,fy=dy/d*f;a.vx+=fx;a.vy+=fy;b.vx-=fx;b.vy-=fy;});
+    nodes.forEach(n=>{if(n===dragNode)return;n.x+=n.vx*alpha;n.y+=n.vy*alpha;n.vx*=0.85;n.vy*=0.85;});
+    alpha*=0.992;if(alpha<0.03)alpha=0.03;
+  }
+  function draw(){
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+    ctx.save();ctx.translate(panX,panY);ctx.scale(scale,scale);
+    ctx.strokeStyle="rgba(120,111,92,.4)";ctx.lineWidth=1;
+    edges.forEach(([s,t])=>{const a=nById[s],b=nById[t];ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();});
+    nodes.forEach(n=>{const deg=edges.filter(e=>e[0]===n.id||e[1]===n.id).length;const r=6+Math.min(8,deg*1.5);
+      ctx.beginPath();ctx.arc(n.x,n.y,r,0,7);ctx.fillStyle=CATCOLOR[n.cat]||"#c9a24b";ctx.fill();
+      ctx.fillStyle="#ece4d3";ctx.font="12px Spectral";ctx.textAlign="center";ctx.fillText(n.title.slice(0,22),n.x,n.y-r-5);});
+    ctx.restore();
+  }
+  function loop(){tick();draw();graphAnim=requestAnimationFrame(loop);}
+  if(graphAnim)cancelAnimationFrame(graphAnim);loop();
+  function toWorld(e){const rect=canvas.getBoundingClientRect();return{x:(e.clientX-rect.left-panX)/scale,y:(e.clientY-rect.top-panY)/scale};}
+  function hit(p){return nodes.find(n=>{const deg=edges.filter(e=>e[0]===n.id||e[1]===n.id).length;const r=6+Math.min(8,deg*1.5);return (p.x-n.x)**2+(p.y-n.y)**2<(r+6)**2;});}
+  canvas.addEventListener("mousedown",e=>{downAt={x:e.clientX,y:e.clientY};moved=false;const p=toWorld(e);const n=hit(p);if(n){dragNode=n;}else{panning=true;last={x:e.clientX,y:e.clientY};}alpha=Math.max(alpha,0.5);});
+  window.addEventListener("mousemove",e=>{if(dragNode){const p=toWorld(e);dragNode.x=p.x;dragNode.y=p.y;dragNode.vx=0;dragNode.vy=0;moved=true;}else if(panning){panX+=e.clientX-last.x;panY+=e.clientY-last.y;last={x:e.clientX,y:e.clientY};moved=true;}});
+  window.addEventListener("mouseup",e=>{if(downAt&&!moved){const p=toWorld(e);const n=hit(p);if(n)openNote(n.id);}dragNode=null;panning=false;downAt=null;});
+  canvas.addEventListener("wheel",e=>{e.preventDefault();const f=e.deltaY<0?1.1:0.9;const rect=canvas.getBoundingClientRect();const mx=e.clientX-rect.left,my=e.clientY-rect.top;panX=mx-(mx-panX)*f;panY=my-(my-panY)*f;scale*=f;},{passive:false});
+}
+
+/* ════════ SETTINGS ════════ */
+function renderSettings(){
+  const s=state.settings;
+  document.getElementById("view").innerHTML=`
+    <div class="toolbar"><h2>Settings</h2></div>
+    <div class="dcard"><h3>Backup &amp; restore</h3>
+      <p class="note-tip" style="margin-bottom:14px">Your entire second brain lives in this browser. Export regularly to a file in OneDrive so nothing is ever lost.</p>
+      <div class="actions"><button class="primary" onclick="exportJSON()">Export everything</button><label class="import-label" for="import-input">Import backup</label></div>
+    </div>
+    <div class="dcard" style="margin-top:16px"><h3>Claude AI key (optional)</h3>
+      <p class="note-tip" style="margin-bottom:14px">For one-click synthesis. Your key is stored only in this browser's local storage and is sent only to api.anthropic.com — never anywhere else, never inside the file. Leave blank to use the copy-a-prompt method instead.</p>
+      <div class="field"><label>API key</label><input id="s-key" type="password" value="${esc(s.apiKey)}" placeholder="sk-ant-…"></div>
+      <div class="field"><label>Model</label><input id="s-model" value="${esc(s.model||'claude-sonnet-4-6')}"></div>
+      <div class="actions"><button class="primary" onclick="saveSettings()">Save</button><button class="ghost" onclick="clearKey()">Remove key</button></div>
+    </div>
+    <div class="dcard" style="margin-top:16px"><h3>About</h3><p class="note-tip">Scriptorium · a local-first second brain. Notes, journal, flashcards, reading, and graph all in one file you own. No account, no server, no tracking.</p></div>`;
+}
+function saveSettings(){state.settings.apiKey=f("s-key").trim();state.settings.model=f("s-model").trim()||"claude-sonnet-4-6";save();toast("Settings saved");}
+function clearKey(){state.settings.apiKey="";save();renderSettings();toast("Key removed");}
+
+/* ── export / import ── */
+function exportJSON(){const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="scriptorium-backup-"+todayStr()+".json";a.click();toast("Backup downloaded");}
+function importJSON(input){const file=input.files[0];if(!file)return;const r=new FileReader();
+  r.onload=e=>{try{const imp=JSON.parse(e.target.result);
+    if(imp.cards)state.cards=imp.cards;if(imp.meta)state.meta=imp.meta;
+    if(imp.notes)state.notes=imp.notes;if(imp.journal)state.journal=imp.journal;if(imp.books)state.books=imp.books;
+    if(imp.settings)state.settings=Object.assign(state.settings,imp.settings);
+    save();session.current=null;ui.openNote=null;setView("dashboard");toast("Backup restored");
+  }catch(err){toast("Could not read that file");}};
+  r.readAsText(file);input.value="";}
+
+/* ── keyboard ── */
+document.addEventListener("keydown",e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  if(e.key==="Escape"){closeModal();}
+  if(activeView==="cards"&&ui.cardTab==="review"&&session.current){
+    if(e.code==="Space"){e.preventDefault();if(!session.showing)reveal();}
+    else if(session.showing&&["1","2","3","4"].includes(e.key))grade(parseInt(e.key)-1);
+  }
+});
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+
+/* ── boot ── */
+load();setView("dashboard");
+</script>
+</body>
+</html>
