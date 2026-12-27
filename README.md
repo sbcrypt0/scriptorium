@@ -26,6 +26,10 @@ Scriptorium is one file. It runs from a local folder or a URL, stores everything
 
 **Dashboard** — cards due, review streak, journal streak, and how my notes and cards are distributed across subjects.
 
+**Ask** — ask a question and get an answer drawn only from my own notes, with a link to each source. The search (BM25 keyword ranking) runs in the browser; only the best-matching passages go to Claude, and the journal is left out unless I switch it on. Without an API key it finds the passages and builds a prompt to copy.
+
+**Weekly review** — what I wrote this week, notes that aren't linked to anything, one old note to revisit, and whether I moved forward compared with last week.
+
 **AI synthesis** — optional. Point it at a note or a subject and it will find connections, generate study questions, identify gaps, or turn a note into flashcards. Works either by copying a prepared prompt to the clipboard, or by calling the Anthropic API directly if you add your own key. The key is stored only in your browser and never leaves it except to Anthropic.
 
 ## Running it
@@ -34,11 +38,17 @@ Download `index.html` and open it in a browser. That's the whole installation.
 
 Or use the [hosted version](https://sbcrypt0.github.io/scriptorium/).
 
-Your data is stored in that browser's localStorage, so it stays on your machine and doesn't sync between devices. Settings → Export writes everything to a JSON file; Import restores it. I keep my export in cloud storage as a backup.
+Your data is stored in that browser's IndexedDB, so it stays on your machine and doesn't sync between devices. In Chrome or Edge, choose a folder in Settings and a dated JSON backup is written there while the app is open. In other browsers, use Settings → Export. Backups never include your API key.
+
+Upgrading from the localStorage version is automatic, and the old copy is left untouched.
+
+## Tests
+
+`node --test tests/core.test.js` covers the scheduler, search, weekly review, backups and upgrade merge. No dependencies.
 
 ## Built with
 
-Plain HTML, CSS and JavaScript. No frameworks, no build step, no dependencies beyond two Google Fonts. Canvas 2D for the graph. localStorage for persistence.
+Plain HTML, CSS and JavaScript. No frameworks, no build step, no dependencies beyond two Google Fonts. Canvas 2D for the graph. IndexedDB for persistence.
 
 The single-file constraint was deliberate — it's what makes the thing portable and durable.
 
@@ -50,9 +60,10 @@ I'd rather say that plainly than claim otherwise.
 
 ## What I'd change
 
-- **Storage.** localStorage caps out around 5MB and is tied to one browser. IndexedDB would handle more and open the door to syncing.
+- **Search.** Keyword ranking misses notes that use different words for the same idea. Embeddings would catch those.
+- **Sync.** Notes still live in one browser. Backups protect them, but don't sync devices.
 - **Structure.** It's one file, which was the point, but at this size the JavaScript would be easier to work on split into modules.
-- **Testing.** There isn't any. The scheduler in particular is pure logic with no side effects — it's the obvious first thing to write tests around.
+- **Testing.** The logic is covered, but there are no automated tests for the interface in the repo.
 
 ## Licence
 
